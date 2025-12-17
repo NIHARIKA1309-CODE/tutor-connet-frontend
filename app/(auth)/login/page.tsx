@@ -77,12 +77,38 @@ const handleStudentLogin = async () => {
 
   const handleTeacherLogin = async () => {
     try {
-      const result: any = await loginUser({ email: teacherEmail, password: teacherPassword, role: "teacher" }).unwrap();
-      dispatch(setCredentials(result));
-      alert("Teacher logged in!");
+      const response: any = await loginUser({ 
+        email: teacherEmail, 
+        password: teacherPassword, 
+        role: "teacher" 
+      }).unwrap();
+
+      const user = response.data?.user;
+      const token = response.data?.token;
+
+      if (!user || !user._id) {
+        toast.error("Login failed: user ID missing");
+        return;
+      }
+
+      // ✅ Redux
+      dispatch(
+        setCredentials({
+          user,
+          token,
+        })
+      );
+
+      // ✅ localStorage
+      localStorage.setItem("authUser", JSON.stringify(user));
+      localStorage.setItem("authToken", token);
+
+      toast.success("Teacher logged in!");
+      router.push("/teachers/Dashboard");
+
     } catch (err) {
       console.error(err);
-      alert("Login failed!");
+      toast.error("Login failed!");
     }
   };
 

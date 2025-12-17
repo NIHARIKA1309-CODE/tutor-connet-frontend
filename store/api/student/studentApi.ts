@@ -3,7 +3,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 export const studentApi = createApi({
   reducerPath: "studentApi",
   baseQuery: fetchBaseQuery({
-    baseUrl: "http://localhost:5000/api/students",
+    baseUrl: "http://localhost:8080/api/students",
     credentials: "include", // ✅ Required for cookies
   }),
   tagTypes: ["StudentProfile"],

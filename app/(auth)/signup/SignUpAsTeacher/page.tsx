@@ -13,16 +13,23 @@ import { GraduationCap, Lightbulb, DollarSign, AlertCircle } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import  ProfilePictureUpload  from "@/components/ProfilePictureUpload";
 import Link from "next/link";
+import { useRegisterUserMutation } from "@/store/api/auth/authApi";
+import { useDispatch } from "react-redux";
+import { setCredentials } from "@/store/feature/auth/authSlice";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 
 interface TeacherFormState {
   name: string;
   email: string;
   phone: string;
+  city: string;
+  address: string;
   qualification: string;
   experience: string;
   subjects: string;
-  hourlyRate: string;
+  password: string;
   bio: string;
 }
 
@@ -31,14 +38,20 @@ interface TeacherSignupProps {
 }
 
 const TeacherSignup = ({ onNavigateToLogin }: TeacherSignupProps) => {
+  const dispatch = useDispatch();
+  const router = useRouter();
+  const [registerUser, { isLoading }] = useRegisterUserMutation();
+
   const [formData, setFormData] = useState<TeacherFormState>({
     name: "",
     email: "",
     phone: "",
+    city: "",
+    address: "",
     qualification: "",
     experience: "",
     subjects: "",
-    hourlyRate: "",
+    password: "",
     bio: ""
   });
 
@@ -54,10 +67,35 @@ const TeacherSignup = ({ onNavigateToLogin }: TeacherSignupProps) => {
     }));
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    console.log("Teacher signup data:", formData, profilePicture);
-    // You can send FormData to backend here if needed
+
+    const fd = new FormData();
+    fd.append("name", formData.name);
+    fd.append("email", formData.email);
+    fd.append("phone", formData.phone);
+    fd.append("city", formData.city);
+    fd.append("address", formData.address);
+    fd.append("qualification", formData.qualification);
+    fd.append("experience", formData.experience);
+    fd.append("subjects", formData.subjects);
+    fd.append("password", formData.password);
+    fd.append("bio", formData.bio);
+    fd.append("role", "teacher");
+
+    if (profilePicture.file) {
+      fd.append("avatar", profilePicture.file);
+    }
+
+    try {
+      const result = await registerUser(fd).unwrap();
+      dispatch(setCredentials(result));
+      toast.success("Teacher Registered Successfully!");
+      router.push("/login");
+    } catch (err: any) {
+      const errorMessage = err?.data?.message || err?.error || "Signup failed!";
+      toast.error(errorMessage);
+    }
   };
 
   return (
@@ -197,13 +235,12 @@ const TeacherSignup = ({ onNavigateToLogin }: TeacherSignupProps) => {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="hourlyRate">Hourly Rate (₹) *</Label>
+                    <Label htmlFor="city">City *</Label>
                     <Input
-                      id="hourlyRate"
-                      name="hourlyRate"
-                      type="number"
-                      placeholder="e.g., 500"
-                      value={formData.hourlyRate}
+                      id="city"
+                      name="city"
+                      placeholder="e.g., Mumbai"
+                      value={formData.city}
                       onChange={handleChange}
                       required
                     />
@@ -211,7 +248,19 @@ const TeacherSignup = ({ onNavigateToLogin }: TeacherSignupProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="subjects">Subjects You Can Teach *</Label>
+                  <Label htmlFor="address">Full Address *</Label>
+                  <Input
+                    id="address"
+                    name="address"
+                    placeholder="Enter your full address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="subjects">Subjects You Teach *</Label>
                   <Input
                     id="subjects"
                     name="subjects"
@@ -223,7 +272,20 @@ const TeacherSignup = ({ onNavigateToLogin }: TeacherSignupProps) => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="bio">About You</Label>
+                  <Label htmlFor="password">Password *</Label>
+                  <Input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="bio">About You *</Label>
                   <Textarea
                     id="bio"
                     name="bio"
@@ -231,6 +293,7 @@ const TeacherSignup = ({ onNavigateToLogin }: TeacherSignupProps) => {
                     value={formData.bio}
                     onChange={handleChange}
                     rows={4}
+                    required
                   />
                 </div>
 

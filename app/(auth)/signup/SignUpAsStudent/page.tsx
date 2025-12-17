@@ -40,6 +40,7 @@ interface StudentFormState {
   phone: string;
   class: string;
   school: string;
+  city: string;
   subjects: string;
   password: string;
   goals: string;
@@ -56,6 +57,7 @@ const SignupStudent = () => {
     phone: "",
     class: "",
     school: "",
+    city: "",
     subjects: "",
     password: "",
     goals: ""
@@ -88,6 +90,7 @@ const SignupStudent = () => {
     fd.append("email", formData.email);
     fd.append("phone", formData.phone);
     fd.append("school", formData.school);
+    fd.append("city", formData.city);
     fd.append("subjects", formData.subjects);
     fd.append("password", formData.password);
     fd.append("goals", formData.goals);
@@ -242,16 +245,30 @@ const SignupStudent = () => {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="school">School Name *</Label>
-                  <Input
-                    id="school"
-                    name="school"
-                    placeholder="Enter your school name"
-                    value={formData.school}
-                    onChange={handleChange}
-                    required
-                  />
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="school">School Name *</Label>
+                    <Input
+                      id="school"
+                      name="school"
+                      placeholder="Enter your school name"
+                      value={formData.school}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="city">City *</Label>
+                    <Input
+                      id="city"
+                      name="city"
+                      placeholder="Enter your city"
+                      value={formData.city}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-2">

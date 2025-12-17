@@ -3,6 +3,7 @@ import authReducer from "./feature/auth/authSlice";
 import { authApi } from "./api/auth/authApi";
 import studentReducer from "./feature/student/studentSlice"
 import { studentApi } from "./api/student/studentApi";
+import { teacherApi } from "./api/teacher/teacherApi";
 
 import walletReducer from "./feature/wallet/walletSlice";
 import { walletApi } from "./api/wallet/walletApi";
@@ -17,10 +18,8 @@ export const store = configureStore({
 
     [authApi.reducerPath]: authApi.reducer,
     [studentApi.reducerPath]:studentApi.reducer,
+    [teacherApi.reducerPath]: teacherApi.reducer,
     [walletApi.reducerPath]:walletApi.reducer
-//     [studentApi.reducerPath]: studentApi.reducer,
-//     [teacherApi.reducerPath]: teacherApi.reducer,
-
 
   },
 
@@ -28,6 +27,7 @@ export const store = configureStore({
     getDefault().concat(
       authApi.middleware,
       studentApi.middleware,
+      teacherApi.middleware,
       walletApi.middleware
     ),
 });

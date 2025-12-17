@@ -18,61 +18,41 @@ import { Button } from "@/components/ui/button";
 
 import Wallet from "@/components/wallet";
 import Messages from "@/components/communication";
-import EditProfileForm from "@/components/editeProfileForm";
+import UpdateProfileForm from "@/components/UpdateProfileForm";
+import { useGetTeacherProfileQuery } from "@/store/api/teacher/teacherApi";
 
 export default function TeacherDashboard() {
-  const [teacher, setTeacher] = useState<any>(null);
+  const { data: teacher, isLoading, error } = useGetTeacherProfileQuery();
   const [loading, setLoading] = useState(true);
 
   const [showMessages, setShowMessages] = useState(false);
   const [showWallet, setShowWallet] = useState(false);
   const [showEditProfile, setShowEditProfile] = useState(false);
 
-  // Mock Teacher Data
-  const MOCK_TEACHER = {
-    id: "t001",
-    name: "Ravi Kumar",
-    avatar: "/logo.png",
-    location: "Delhi, India",
-    phone: "+91 9876543210",
-    rating: 4.8,
-    experience: 7,
-    subjects: ["Mathematics", "Physics"],
-    studentsAssigned: 32,
-    bio: "Passionate Mathematics & Physics tutor with strong experience teaching CBSE & JEE students.",
-    qualification: "M.Sc. in Physics",
-    offlineAvailable: true,
-    address: "Sector 8, Rohini, Delhi",
-    upcomingClasses: [
-      { subject: "Mathematics", time: "10:00 AM - 11:00 AM" },
-      { subject: "Physics", time: "3:00 PM - 4:30 PM" },
-    ],
-  };
-
-  useEffect(() => {
-    setTeacher(MOCK_TEACHER);
-    setLoading(false);
-  }, []);
-
-  if (loading || !teacher) {
+  if (isLoading) {
     return (
       <div className="h-screen flex items-center justify-center text-xl font-bold animate-pulse">
         Loading Teacher Dashboard...
       </div>
     );
   }
-
+  if (error || !teacher) {
+    return (
+      <div className="h-screen flex items-center justify-center text-xl font-bold text-red-600">
+        Error loading profile. Please try again.
+      </div>
+    );
+  }
   return (
     <div className="min-h-screen bg-gradient-to-br from-yellow-100 via-white to-yellow-200">
 
       {/* Edit Profile Modal */}
-      <EditProfileForm
+      <UpdateProfileForm
         open={showEditProfile}
         onClose={() => setShowEditProfile(false)}
         currentImage={teacher.avatar}
         userType="teacher"
         profile={teacher}
-        onSave={(updatedProfile) => setTeacher(updatedProfile)}
       />
 
       <div className="container mx-auto px-4 py-10">
@@ -167,7 +147,7 @@ export default function TeacherDashboard() {
             <CardTitle className="text-lg font-bold">Upcoming Classes</CardTitle>
           </CardHeader>
           <CardContent>
-            {teacher.upcomingClasses.length > 0 ? (
+            {teacher.upcomingClasses && teacher.upcomingClasses.length > 0 ? (
               teacher.upcomingClasses.map((cls: any, idx: number) => (
                 <div
                   key={idx}

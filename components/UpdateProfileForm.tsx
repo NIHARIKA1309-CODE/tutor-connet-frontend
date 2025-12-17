@@ -2,16 +2,22 @@
 
 import React, { useState } from "react";
 import { useUpdateStudentProfileMutation } from "@/store/api/student/studentApi";
+import { useUpdateTeacherProfileMutation } from "@/store/api/teacher/teacherApi";
 import Image from "next/image";
 
 interface UpdateProfileFormProps {
-  initialData: {
-    name: string;
-    Email: string;
-    grade: string;
-    location: string;
-    school: string;
-    subjectsChosen: string[];
+  open?: boolean;
+  currentImage?: string;
+  userType?: string;
+  profile?: any;
+  onSave?: (profile: any) => void;
+  initialData?: {
+    name?: string;
+    Email?: string;
+    grade?: string;
+    location?: string;
+    school?: string;
+    subjectsChosen?: string[];
     avatarUrl?: string;
   };
   onClose: () => void;
@@ -19,20 +25,36 @@ interface UpdateProfileFormProps {
 
 const defaultSubjects = ["Math", "Science", "English"];
 
-const UpdateProfileForm: React.FC<UpdateProfileFormProps> = ({ initialData, onClose }) => {
+const UpdateProfileForm: React.FC<UpdateProfileFormProps> = ({ 
+  open = true,
+  initialData, 
+  profile,
+  userType = "student",
+  currentImage,
+  onSave,
+  onClose 
+}) => {
+  const data = initialData || profile || {};
   const [formData, setFormData] = useState({
-    grade: initialData.grade || "",
-    location: initialData.location || "",
-    school: initialData.school || "",
+    grade: data.grade || "",
+    location: data.location || data.city || "",
+    school: data.school || "",
+    bio: data.bio || "",
+    qualification: data.qualification || "",
+    experience: data.experience || "",
+    address: data.address || "",
   });
 
-  const [subjects, setSubjects] = useState<string[]>(initialData.subjectsChosen || []);
+  const [subjects, setSubjects] = useState<string[]>(data.subjectsChosen || data.subjects || []);
   const [newSubject, setNewSubject] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
-  const [updateProfile, { isLoading }] = useUpdateStudentProfileMutation();
+  const [updateStudentProfile, { isLoading: isStudentLoading }] = useUpdateStudentProfileMutation();
+  const [updateTeacherProfile, { isLoading: isTeacherLoading }] = useUpdateTeacherProfileMutation();
+  
+  const isLoading = isStudentLoading || isTeacherLoading;
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -51,22 +73,39 @@ const UpdateProfileForm: React.FC<UpdateProfileFormProps> = ({ initialData, onCl
     e.preventDefault();
 
     const formPayload = new FormData();
-    formPayload.append("grade", formData.grade);
-    formPayload.append("school", formData.school);
-    formPayload.append("location", formData.location);
-    formPayload.append("subjectsChosen", JSON.stringify(subjects));
+    
+    if (userType === "student") {
+      formPayload.append("grade", formData.grade);
+      formPayload.append("school", formData.school);
+      formPayload.append("location", formData.location);
+      formPayload.append("subjectsChosen", JSON.stringify(subjects));
+    } else if (userType === "teacher") {
+      formPayload.append("bio", formData.bio);
+      formPayload.append("qualification", formData.qualification);
+      formPayload.append("experience", formData.experience.toString());
+      formPayload.append("city", formData.location);
+      formPayload.append("address", formData.address);
+      formPayload.append("subjects", subjects.join(","));
+    }
 
     if (avatarFile) {
       formPayload.append("avatar", avatarFile);
     }
 
     try {
-      await updateProfile(formPayload).unwrap();
-      onClose(); // close the form
+      if (userType === "student") {
+        await updateStudentProfile(formPayload).unwrap();
+      } else {
+        await updateTeacherProfile(formPayload).unwrap();
+      }
+      onClose();
     } catch (err) {
       console.error("Update failed", err);
     }
   };
+
+  if (!open) return null;
+
 return (
   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
     <form
@@ -88,7 +127,7 @@ return (
         <label className="text-sm font-semibold block mb-1">Name</label>
         <input
           type="text"
-          value={initialData.name}
+          value={data.name || ""}
           readOnly
           className="w-full p-3 rounded-lg border bg-gray-100 text-sm"
         />
@@ -99,7 +138,7 @@ return (
         <label className="text-sm font-semibold block mb-1">Email</label>
         <input
           type="email"
-          value={initialData.Email}
+          value={data.Email || data.email || ""}
           readOnly
           className="w-full p-3 rounded-lg border bg-gray-100 text-sm"
         />
@@ -116,12 +155,12 @@ return (
             className="text-sm"
           />
 
-          {(avatarFile || initialData.avatarUrl) && (
+          {(avatarFile || data.avatarUrl || data.avatar || currentImage) && (
             <Image
               src={
                 avatarFile
                   ? URL.createObjectURL(avatarFile)
-                  : initialData.avatarUrl!
+                  : (data.avatarUrl || data.avatar || currentImage)!
               }
               alt="Avatar"
               width={72}
@@ -134,27 +173,79 @@ return (
 
       {/* Inputs */}
       <div className="space-y-3">
-        <div>
-          <label className="text-sm font-semibold block mb-1">Class</label>
-          <input
-            type="text"
-            name="grade"
-            value={formData.grade}
-            onChange={handleChange}
-            className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
-          />
-        </div>
+        {userType === "student" && (
+          <>
+            <div>
+              <label className="text-sm font-semibold block mb-1">Class</label>
+              <input
+                type="text"
+                name="grade"
+                value={formData.grade}
+                onChange={handleChange}
+                className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
 
-        <div>
-          <label className="text-sm font-semibold block mb-1">School</label>
-          <input
-            type="text"
-            name="school"
-            value={formData.school}
-            onChange={handleChange}
-            className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
-          />
-        </div>
+            <div>
+              <label className="text-sm font-semibold block mb-1">School</label>
+              <input
+                type="text"
+                name="school"
+                value={formData.school}
+                onChange={handleChange}
+                className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+          </>
+        )}
+
+        {userType === "teacher" && (
+          <>
+            <div>
+              <label className="text-sm font-semibold block mb-1">Qualification</label>
+              <input
+                type="text"
+                name="qualification"
+                value={formData.qualification}
+                onChange={handleChange}
+                className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-semibold block mb-1">Experience (years)</label>
+              <input
+                type="number"
+                name="experience"
+                value={formData.experience}
+                onChange={handleChange}
+                className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-semibold block mb-1">Address</label>
+              <input
+                type="text"
+                name="address"
+                value={formData.address}
+                onChange={handleChange}
+                className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-semibold block mb-1">Bio</label>
+              <textarea
+                name="bio"
+                value={formData.bio}
+                onChange={handleChange}
+                rows={3}
+                className="w-full p-3 rounded-lg border focus:ring-2 focus:ring-blue-500 outline-none"
+              />
+            </div>
+          </>
+        )}
 
         <div>
           <label className="text-sm font-semibold block mb-1">Location</label>

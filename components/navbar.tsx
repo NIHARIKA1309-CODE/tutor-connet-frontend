@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image";
-import { Menu, User, ChevronDown } from "lucide-react";
+import { Menu, User, ChevronDown, MessageCircle } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 
@@ -118,7 +118,7 @@ const Navbar = () => {
   ];
 
   const teachersMenu: MenuItem[] = [
-    {title: "Nearest Tutor" ,description:"Choose Nearest Tutor" , href:"/tutor_proximity.html"},
+    {title: "Nearest Tutor" ,description:"Choose Nearest Tutor" , href:"/match-tutors"},
     { title: "Teacher List", description: "Browse all teachers", href: "/teachers" },
     { title: "My Tutors", description: "Your selected tutors", href: "/student/teacherassigned" },
     { title: "Become a Tutor", description: "Apply as instructor", href: "/signup/SignUpAsTeacher" },
@@ -181,6 +181,13 @@ const Navbar = () => {
                   {renderMenu("Teachers", teachersMenu)}
                   {renderMenu("Attendance", attendanceMenu)}
                   {renderMenu("Achievements", achievementMenu)}
+                  
+                  <NavigationMenuItem>
+                    <Link href="/chat" className="text-sm font-semibold flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-md">
+                      <MessageCircle className="w-4 h-4" />
+                      Chat
+                    </Link>
+                  </NavigationMenuItem>
                 </NavigationMenuList>
               </NavigationMenu>
             )}
@@ -242,6 +249,12 @@ const Navbar = () => {
                       <MobileSection title="Teachers" items={teachersMenu} />
                       <MobileSection title="Attendance" items={attendanceMenu} />
                       <MobileSection title="Achievements" items={achievementMenu} />
+                      
+                      <Link href="/chat" className="text-lg font-medium flex items-center gap-2">
+                        <MessageCircle className="w-5 h-5" />
+                        Chat
+                      </Link>
+                      
                       <Button className="w-full mt-4" onClick={handleLogout}>
                         Logout
                       </Button>
